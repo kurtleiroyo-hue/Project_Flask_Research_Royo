@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card shadow-sm mx-auto" style="max-width: 680px;">
+  <div class="card-header bg-white fw-bold">
+    2. Configure Outlier Detection Rule — <span class="text-primary">{{ dataset.filename }}</span>
+  </div>
+  <div class="card-body">
+    <form method="POST">
+      {{ form.hidden_tag() }}
+
+      <div class="mb-3">
+        {{ form.target_variable.label(class="form-label fw-semibold") }}
+        {{ form.target_variable(class="form-select") }}
+      </div>
+
+      <div class="row">
+        <div class="col-md-6 mb-3">
+          {{ form.group_column.label(class="form-label fw-semibold") }}
+          {{ form.group_column(class="form-select") }}
+        </div>
+        <div class="col-md-6 mb-3">
+          {{ form.quality_column.label(class="form-label fw-semibold") }}
+          {{ form.quality_column(class="form-select") }}
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col-md-7 mb-3">
+          {{ form.rule_method.label(class="form-label fw-semibold") }}
+          {{ form.rule_method(class="form-select") }}
+        </div>
+        <div class="col-md-5 mb-3">
+          {{ form.threshold_value.label(class="form-label fw-semibold") }}
+          {{ form.threshold_value(class="form-control") }}
+        </div>
+      </div>
+
+      <div class="mb-4">
+        {{ form.window_size.label(class="form-label fw-semibold") }}
+        {{ form.window_size(class="form-control") }}
+        <div class="form-text">Number of sequential samples grouped per frame in the animated process chart.</div>
+      </div>
+
+      <div class="d-flex justify-content-between">
+        <a href="{{ url_for('index') }}" class="btn btn-outline-secondary">Back</a>
+        {{ form.submit(class="btn btn-primary") }}
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

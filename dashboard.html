@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <div>
+    <h4 class="mb-1">Process Outlier Dashboard: {{ run.target_variable }}</h4>
+    <p class="text-muted small mb-0">{{ results.rule_desc }}</p>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{{ url_for('configure', dataset_id=dataset.id) }}" class="btn btn-outline-primary btn-sm">Change Rule</a>
+    <a href="{{ url_for('download_flagged', run_id=run.id) }}" class="btn btn-success btn-sm">Download Flagged CSV</a>
+  </div>
+</div>
+
+<!-- KPI Summary Cards -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3">
+    <div class="card shadow-sm text-center p-3 h-100">
+      <div class="text-muted small">Total Samples</div>
+      <div class="fs-4 fw-bold">{{ results.total_rows }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="card shadow-sm text-center p-3 h-100">
+      <div class="text-muted small">Flagged Points</div>
+      <div class="fs-4 fw-bold text-danger">{{ results.flagged_count }} ({{ results.flagged_pct }}%)</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="card shadow-sm text-center p-3 h-100">
+      <div class="text-muted small">Lower Rule Bound</div>
+      <div class="fs-4 fw-bold">{{ results.lower_bound }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="card shadow-sm text-center p-3 h-100">
+      <div class="text-muted small">Upper Rule Bound</div>
+      <div class="fs-4 fw-bold">{{ results.upper_bound }}</div>
+    </div>
+  </div>
+</div>
+
+<!-- Chart 1 & Chart 2 -->
+<div class="row g-4 mb-4">
+  <div class="col-lg-6">
+    <div class="card shadow-sm p-2">
+      <div id="box-chart" style="min-height: 400px;"></div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card shadow-sm p-2">
+      <div id="heatmap-chart" style="min-height: 400px;"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Chart 3: Animated Process Windows -->
+<div class="card shadow-sm p-2 mb-4">
+  <div id="anim-chart" style="min-height: 440px;"></div>
+</div>
+
+<!-- Batch / Quality Comparison Table -->
+<div class="card shadow-sm mb-4">
+  <div class="card-header bg-white fw-bold">Batch &amp; Quality Class Comparison</div>
+  <div class="card-body table-responsive p-0">
+    <table class="table table-striped table-sm mb-0">
+      <thead class="table-light">
+        <tr>
+          {% for col in results.group_columns %}
+            <th>{{ col }}</th>
+          {% endfor %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in results.group_summary %}
+          <tr>
+            {% for col in results.group_columns %}
+              <td>{{ row[col] }}</td>
+            {% endfor %}
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Flagged Outlier Records Preview -->
+<div class="card shadow-sm mb-4">
+  <div class="card-header bg-white fw-bold">Flagged Outlier Records (Top 25 Preview)</div>
+  <div class="card-body table-responsive p-0">
+    {% if results.flagged_preview %}
+      <table class="table table-hover table-sm mb-0">
+        <thead class="table-light">
+          <tr>
+            {% for col in results.preview_columns %}
+              <th>{{ col }}</th>
+            {% endfor %}
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in results.flagged_preview %}
+            <tr>
+              {% for col in results.preview_columns %}
+                <td>{{ row[col] }}</td>
+              {% endfor %}
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p class="text-muted p-3 mb-0">No measurements exceeded the configured statistical bounds.</p>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Safe JSON Data Islands (Eliminates VS Code JS Linter Errors) -->
+<script id="box-data" type="application/json">{{ results.box_json | safe }}</script>
+<script id="heatmap-data" type="application/json">{{ results.heatmap_json | safe }}</script>
+<script id="anim-data" type="application/json">{{ results.anim_json | safe }}</script>
+
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    if (typeof Plotly === "undefined") {
+      document.getElementById("box-chart").innerHTML =
+        '<div class="alert alert-danger m-2">Plotly.js failed to load. Check your internet connection.</div>';
+      return;
+    }
+
+    const charts = [
+      { divId: "box-chart", dataId: "box-data" },
+      { divId: "heatmap-chart", dataId: "heatmap-data" },
+      { divId: "anim-chart", dataId: "anim-data" }
+    ];
+
+    const plotConfig = {
+      responsive: true,
+      displayModeBar: true,
+      scrollZoom: true
+    };
+
+    charts.forEach(function (item) {
+      const raw = document.getElementById(item.dataId).textContent;
+      const fig = JSON.parse(raw);
+      Plotly.newPlot(
+        item.divId,
+        {
+          data: fig.data,
+          layout: fig.layout,
+          frames: fig.frames || []
+        },
+        plotConfig
+      );
+    });
+  });
+</script>
+{% endblock %}
