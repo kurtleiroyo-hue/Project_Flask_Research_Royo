@@ -1,0 +1,11 @@
+Sample_Index,Batch_ID,Reactor_Temp_C,Line_Pressure_Bar,Waste_Output_Kg,Moisture_Pct,Quality_Class,Outlier_Flag,Is_Outlier,Process_Window
+14,Batch-01,197.46,4.526,29.56,11.9,Rework/Waste,Flagged Outlier,True,1
+58,Batch-02,170.16,4.281,26.67,12.63,Rework/Waste,Flagged Outlier,True,3
+103,Batch-03,203.19,4.212,27.87,11.29,Rework/Waste,Flagged Outlier,True,5
+149,Batch-03,205.24,3.935,26.66,13.52,Rework/Waste,Flagged Outlier,True,6
+179,Batch-04,194.52,4.48,22.78,12.94,Pass,Flagged Outlier,True,8
+209,Batch-05,198.48,3.992,21.15,14.11,Rework/Waste,Flagged Outlier,True,9
+211,Batch-05,171.47,4.187,25.95,12.24,Rework/Waste,Flagged Outlier,True,9
+262,Batch-06,173.66,4.418,21.76,10.47,Rework/Waste,Flagged Outlier,True,11
+267,Batch-06,202.39,3.948,29.89,12.62,Rework/Waste,Flagged Outlier,True,11
+289,Batch-06,199.62,3.986,27.59,10.93,Rework/Waste,Flagged Outlier,True,12
